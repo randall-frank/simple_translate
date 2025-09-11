@@ -2,11 +2,11 @@ Simple, Local Text Translation
 =================pip==============
 |pypi| |python| |MIT| |pre-commit| |black| |isort|
 
-.. |pypi| image:: https://img.shields.io/pypi/v/a2emutools.svg?logo=python&logoColor=white
-   :target: https://pypi.org/project/a2emutools
+.. |pypi| image:: https://img.shields.io/pypi/v/basic_translate.svg?logo=python&logoColor=white
+   :target: https://pypi.org/project/basic_translate
 
-.. |python| image:: https://img.shields.io/pypi/pyversions/a2emutools?logo=python
-   :target: https://pypi.org/project/a2emutools
+.. |python| image:: https://img.shields.io/badge/python-3.11-blue.svg?logo=python
+   :target: https://www.python.org/downloads/release/python-3110/
 
 .. |MIT| image:: https://img.shields.io/badge/License-MIT-yellow.svg
    :target: https://opensource.org/licenses/MIT
@@ -19,8 +19,6 @@ Simple, Local Text Translation
 
 .. |pre-commit| image:: https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white
    :target: https://github.com/pre-commit/pre-commit
-
-.. |title| image:: https://s3.amazonaws.com/www3.ensight.com/build/media/pyensight_title.png
 
 
 Overview

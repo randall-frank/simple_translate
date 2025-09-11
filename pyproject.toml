@@ -3,9 +3,9 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "simple_translate"
+name = "basic_translate"
 dynamic = ["version"]
-description = "Simple local AI translation tools"
+description = "Basic local AI translation tools"
 authors = [ { name = "Randall Frank", email = "frogboots.000@gmail.com" } ]
 maintainers  = [ { name = "Randall Frank", email = "frogboots.000@gmail.com" } ]
 requires-python = ">=3.11"
@@ -32,16 +32,16 @@ dependencies = [
 readme = {file = "README.rst", content-type = "text/x-rst"}
 
 [tool.setuptools.dynamic]
-version = {attr = "simple_translate.__version__"}
+version = {attr = "basic_translate.__version__"}
 
 [project.urls]
-Homepage = "https://github.com/randall-frank/a2emutools"
-Repository = "https://github.com/randall-frank/a2emutools.git"
-Issues = "https://github.com/randall-frank/a2emutools/issues"
-Changelog = "https://github.com/randall-frank/a2emutools/blob/master/CHANGELOG.md"
+Homepage = "https://github.com/randall-frank/simple_translate"
+Repository = "https://github.com/randall-frank/simple_translate.git"
+Issues = "https://github.com/randall-frank/simple_translate/issues"
+Changelog = "https://github.com/randall-frank/simple_translate/blob/main/CHANGELOG.md"
 
 [project.scripts]
-simple_translate = "simple_translate.xliff_i18n:run"
+basic_translate = "basic_translate.xliff_i18n:run"
 
 [project.optional-dependencies]
 dev = [

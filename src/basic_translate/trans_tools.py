@@ -10,35 +10,49 @@ class Translator:
     """
     A class for translating text using pre-trained models from Hugging Face's transformers library.
     """
-    def __init__(self, model_name: str = "facebook/m2m100_418M", device: str = "cpu",
-                 src_lang: str = "en", tgt_lang: str = "en") -> None:
+
+    def __init__(
+        self,
+        model_name: str = "facebook/m2m100_418M",
+        device: str = "cpu",
+        src_lang: str = "en",
+        tgt_lang: str = "en",
+    ) -> None:
         """
         Create a translation pipeline.  The model must be specified as well as the source
         and target languages.
 
-        Cuda 12.9 torch note:  pip install torch --index-url https://download.pytorch.org/whl/cu129 --no-cache-dir
+        Cuda 12.9 torch note:
+            pip install torch --index-url https://download.pytorch.org/whl/cu129 --no-cache-dir
 
         :param model_name: The model to use. The default is "facebook/m2m100_418M".
             "Helsinki" may also be specified for "Helsinki-NLP/opus-mt-<src>-<tgt>".
         :type model_name: str
         :param device: The device to use, e.g., "cpu" or "cuda:0".  The default is "cpu".
         :type device: str
-        :param src_lang: Source language code, e.g., "en" for English, "fr" for French. The default is "en".
+        :param src_lang: Source language code, e.g., "fr" for French. The default is "en".
         :type src_lang: str
-        :param tgt_lang: Target language code, e.g., "en" for English, "fr" for French. The default is "en".
+        :param tgt_lang: Target language code, e.g., "fr" for French. The default is "en".
         :type tgt_lang: str
         """
         self._src_lang = src_lang
         self._tgt_lang = tgt_lang
         if self._src_lang == self._tgt_lang:
-            model_name = "facebook/m2m100_418M"  # 'en' to 'en' is a no-op and Helsinki doesn't support it
+            model_name = (
+                "facebook/m2m100_418M"  # 'en' to 'en' is a no-op and Helsinki doesn't support it
+            )
         model = model_name
         if model == "Helsinki":
             model = f"Helsinki-NLP/opus-mt-{self.src_lang}-{self.tgt_lang}"
             self._pipe = pipeline("translation", model=model, device=device)
         else:
-            self._pipe = pipeline("translation", model=model, device=device,
-                                  src_lang=self.src_lang, tgt_lang=self.tgt_lang)
+            self._pipe = pipeline(
+                "translation",
+                model=model,
+                device=device,
+                src_lang=self.src_lang,
+                tgt_lang=self.tgt_lang,
+            )
         set_seed(42)
         self._count = 0
         self._model = model
@@ -85,30 +99,35 @@ class Translator:
 
         :param s: The string to translate
         :type s: str
-        :param split: If True, split out brace groups before translation and reassemble. The default is False.
+        :param split: If True, preserve brace groups (do not translate). The default is False.
         :type split: bool
         :returns: Translated text
         :rtype: str
         """
         # if the string contains an '_' and no spaces, don't translate it
-        if '_' in s and ' ' not in s:
+        if "_" in s and " " not in s:
             return s
         output = ""
         if not split:
-            output = self._pipe(s, max_length=2048, num_return_sequences=1,
-                                tgt_lang=self.tgt_lang, src_lang=self.src_lang)[0]['translation_text']
+            output = self._pipe(
+                s,
+                max_length=2048,
+                num_return_sequences=1,
+                tgt_lang=self.tgt_lang,
+                src_lang=self.src_lang,
+            )[0]["translation_text"]
         else:
             # split into brace and non-brace parts
             parts = []  # [(str, is_brace), ...]
             part = ""
             in_brace = False
             for c in s:
-                if c == '{':
+                if c == "{":
                     if part:
                         parts.append((part, False))
                     part = c
                     in_brace = True
-                elif c == '}':
+                elif c == "}":
                     part += c
                     parts.append((part, True))
                     part = ""
@@ -134,8 +153,13 @@ class Translator:
                         core_text = core_text[:-1]
                     translated = ""
                     if core_text:
-                        translated = self._pipe(core_text, max_length=4096, num_return_sequences=1,
-                                                tgt_lang=self.tgt_lang, src_lang=self.src_lang)[0]['translation_text']
+                        translated = self._pipe(
+                            core_text,
+                            max_length=4096,
+                            num_return_sequences=1,
+                            tgt_lang=self.tgt_lang,
+                            src_lang=self.src_lang,
+                        )[0]["translation_text"]
                     output += leading_ws + translated + trailing_ws
         self._count += 1
         return output
@@ -147,7 +171,7 @@ class Translator:
         :type infile: str
         :param outfile: The output XLIFF filename
         :type outfile: str
-        :param split: If True, split out brace groups before translation and reassemble. The default is False.
+        :param split: If True, preserve brace groups (do not translate). The default is False.
         :type split: bool
         """
         try:
@@ -172,7 +196,9 @@ class Translator:
             sys.exit(1)
         file_elem.setAttribute("source-language", self.src_lang)
         file_elem.setAttribute("target-language", self.tgt_lang)
-        logging.info(f"Translating xliff file: {infile} {self.model}({self.src_lang} -> {self.tgt_lang})")
+        logging.info(
+            f"Translating xliff file: {infile} {self.model}({self.src_lang} -> {self.tgt_lang})"
+        )
         body = file_elem.firstChildElement("body")
         if body.isNull():
             logging.error(f"no body element found in translation file: {infile}")
@@ -201,9 +227,9 @@ class Translator:
         # Write the target file
         if outfile:
             try:
-                fp = open(outfile, "wb")
-                fp.write(bytes(doc.toString(), "UTF-8"))
-                fp.close()
+                with open(outfile, "wb") as fp:
+                    fp.write(bytes(doc.toString(), "UTF-8"))
+                    fp.close()
             except Exception:
                 logging.error(f"writing target file: {outfile}")
                 sys.exit(1)

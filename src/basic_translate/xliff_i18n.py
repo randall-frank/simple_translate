@@ -3,8 +3,7 @@ import logging
 import os
 import sys
 
-
-from simple_translate import __version__
+from basic_translate import __version__
 
 
 def run() -> None:
@@ -15,14 +14,26 @@ def run() -> None:
         action="version",
         version="%(prog)s {version}".format(version=__version__),
     )
-    parser.add_argument("--verbose", action="store_true", default=False, help="Set verbose level output")
-    parser.add_argument("--debug", action="store_true", default=False, help="Set debug level output")
-    parser.add_argument("--logfile", help="Log file for verbose output", default="")
-    parser.add_argument("--input_file", dest="infile", metavar="input_xliff_file",
-        default="", help="Filename of a source .xliff file (v1.2) to translate.",
+    parser.add_argument(
+        "--verbose", action="store_true", default=False, help="Set verbose level output"
     )
-    parser.add_argument("--output_file", dest="outfile", metavar="output_xliff_file",
-        default="", help="Filename of the output .xliff file (v1.2) to generate.",
+    parser.add_argument(
+        "--debug", action="store_true", default=False, help="Set debug level output"
+    )
+    parser.add_argument("--logfile", help="Log file for verbose output", default="")
+    parser.add_argument(
+        "--input_file",
+        dest="infile",
+        metavar="input_xliff_file",
+        default="",
+        help="Filename of a source .xliff file (v1.2) to translate.",
+    )
+    parser.add_argument(
+        "--output_file",
+        dest="outfile",
+        metavar="output_xliff_file",
+        default="",
+        help="Filename of the output .xliff file (v1.2) to generate.",
     )
     parser.add_argument(
         "--src_lang", default="en", nargs="?", help="The source language id.  The default: 'en'."
@@ -34,8 +45,9 @@ def run() -> None:
         "--model",
         default="Helsinki",
         nargs="?",
-        help="The translation model to use.  The default is 'Helsinki-NLP/opus-mt-{src_lang}-{tgt_lang}'.  Another "
-             "option might be 'facebook/m2m100_418M'.",
+        help="The translation model to use.  The default is "
+        "'Helsinki-NLP/opus-mt-{src_lang}-{tgt_lang}'.  Another "
+        "option might be 'facebook/m2m100_418M'.",
     )
     parser.add_argument(
         "--device",
@@ -47,7 +59,7 @@ def run() -> None:
         "--no_escape",
         action="store_true",
         default=False,
-        help="If set do not escape brace blocks in the source text.  The default is to escape them.",
+        help="If set do not escape brace blocks in the source text.",
     )
     args = parser.parse_args()
 
@@ -61,18 +73,25 @@ def run() -> None:
     logging.basicConfig(filename=args.logfile, level=level)
 
     if args.infile:
-        log.info(f"Converting: {args.infile} to {args.outfile}  ({args.src_lang} -> {args.tgt_lang})")
+        log.info(
+            f"Converting: {args.infile} to {args.outfile}  ({args.src_lang} -> {args.tgt_lang})"
+        )
     else:
         log.info(f"Interactive translation mode ({args.src_lang} -> {args.tgt_lang})")
 
     # import here to defer loading large modules until we need them
-    os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
-    from simple_translate.trans_tools import Translator  # noqa: E402
-    if level > logging.DEBUG:
-        logging.getLogger('tensorflow').setLevel(logging.ERROR)  # To suppress TensorFlow warnings
-        logging.getLogger("transformers").setLevel(logging.ERROR)  # To suppress transformers warnings
+    os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+    from basic_translate.trans_tools import Translator  # noqa: E402
 
-    trans = Translator(model_name=args.model, device=args.device, src_lang=args.src_lang, tgt_lang=args.tgt_lang)
+    if level > logging.DEBUG:
+        logging.getLogger("tensorflow").setLevel(logging.ERROR)  # To suppress TensorFlow warnings
+        logging.getLogger("transformers").setLevel(
+            logging.ERROR
+        )  # To suppress transformers warnings
+
+    trans = Translator(
+        model_name=args.model, device=args.device, src_lang=args.src_lang, tgt_lang=args.tgt_lang
+    )
     # batch or interactive mode
     if args.infile:
         trans.tr_xliff(args.infile, args.outfile, split=not args.no_escape)
